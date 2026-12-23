@@ -30,7 +30,7 @@ Requires Node.js.
    ```bash
    NOTION_TOKEN=your-integration-secret
    NOTION_DATA_SOURCE_ID=your-data-source-id   # the data source ID, not the database ID
-   VIEW_PASSWORD=some-password                 # optional; unlocks partners and location at /unlock
+   VIEW_PASSWORD=some-password                 # optional; unlocks partners, location and video links at /unlock
    ```
 
 ## Running

@@ -1,10 +1,18 @@
 import { connection } from 'next/server';
-import { getActivities } from '@/data/activities';
+import { getActivities, isUnlocked } from '@/data/activities';
 import { formatDate, formatHoursLabel } from '@/lib/heatmap';
 
 export default async function Videos() {
   // Per request, like the home page, so new rows in Notion show up on reload.
   await connection();
+
+  if (!(await isUnlocked())) {
+    return (
+      <main className="mx-auto w-full max-w-5xl px-8 py-16">
+        <p className="text-sm text-muted">Videos not available.</p>
+      </main>
+    );
+  }
 
   // Newest first. `sort` is stable, so same-day sessions keep their logged order.
   const videos = (await getActivities())

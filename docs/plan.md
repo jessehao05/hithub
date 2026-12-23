@@ -8,7 +8,7 @@ Technical plan for the idea in [overview.md](./overview.md). Decisions here are 
 - **Notion is the data store.** Activities are rows in a Notion database ([notion-db.md](./notion-db.md)), read through the API on each request. There is no database of our own — no Postgres, no ORM, no migrations.
 - **Locations are stored but not displayed.** Captured on every activity so the data accumulates from day one; no location UI on the homepage in v1. The analysis comes later.
 - **One user.** A deployment shows a single user's data: whichever Notion database `NOTION_DATA_SOURCE_ID` points at. No accounts, no per-user URLs.
-- **Restricted by default.** Visitors see title, date, duration, and video. Partners and location are shown only to viewers who have entered `VIEW_PASSWORD` at `/unlock`. See [the tennis activity section](#tennis-activity-section).
+- **Restricted by default.** Visitors see title, date, and duration. Partners, location, and video links are shown only to viewers who have entered `VIEW_PASSWORD` at `/unlock`. See [the tennis activity section](#tennis-activity-section).
 - **The app has one fixed timezone**, `America/Chicago`, set in one constant. Not the server clock, which is UTC on Vercel. See [gotcha 3](#3-today-needs-a-timezone-too).
 
 ### Why this stack
@@ -139,9 +139,9 @@ Each session row:
 | **Title** | main subheader | the blue repo-name link |
 | **Hours** | beside the title | commit count |
 | **Partners** | below the title, unlocked viewers only | — |
-| **YouTube URL** | below the title, only when present | — |
+| **YouTube URL** | below the title, unlocked viewers only, when present | — |
 
-There is one rendering path for every visitor. Restricted mode is not a second variant of the panel: `getActivities()` in `src/data/activities.ts` strips `partners` and `location` on the server before anything renders, and the component simply skips fields that are absent. Hiding them in the browser instead would still ship them to it.
+There is one rendering path for every visitor. Restricted mode is not a second variant of the panel: `getActivities()` in `src/data/activities.ts` strips `partners`, `location` and `videoUrl` on the server before anything renders, and the component simply skips fields that are absent. Hiding them in the browser instead would still ship them to it.
 
 The public fields are listed rather than the private ones deleted, so a field added to `Activity` later stays hidden until it is deliberately made public. Unlocking sets an `httpOnly` cookie holding a hash of `VIEW_PASSWORD`, so changing the password signs every viewer out. `/unlock` is not linked from anywhere.
 
@@ -189,7 +189,7 @@ Create an internal integration at [notion.so/profile/integrations](https://www.n
 ```
 NOTION_TOKEN="ntn_..."             # the integration's secret
 NOTION_DATA_SOURCE_ID="..."        # database settings → Manage data sources → copy ID
-VIEW_PASSWORD="..."                # unlocks partners at /unlock; unset means nobody can unlock
+VIEW_PASSWORD="..."                # unlocks partners and video links at /unlock; unset means nobody can unlock
 ```
 
 `.env*` is gitignored. On Vercel, set the same three in the project's environment variables.

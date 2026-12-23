@@ -30,7 +30,7 @@ GET /?year=&day=   ──>    src/app/page.tsx
                             │ getActivities()             src/data/activities.ts
                             │   ├─ fetchActivities() ─────────────────────────>  data source query
                             │   │   rows → Activity[]     src/data/notion.ts    <── rows, paginated
-                            │   └─ read view cookie; strip partners/location if locked
+                            │   └─ read view cookie; strip partners/location/video if locked
                             │
                             │ aggregate the array         src/lib/activities.ts, src/lib/heatmap.ts
                             │ render                      src/components/*
@@ -47,7 +47,7 @@ HTML  <─────────────────────┘
 POST /unlock (password) ──> unlock()  src/app/unlock/actions.ts
                               ├─ sha256("hithub-view:" + input) vs. same hash of VIEW_PASSWORD
                               └─ Set-Cookie hithub_view=<hash hex>; httpOnly; 1 year; redirect /
-GET / (with cookie)     ──> getActivities() keeps partners and location
+GET / (with cookie)     ──> getActivities() keeps partners, location and video links
 ```
 
 ## Code map
@@ -109,7 +109,7 @@ Each has a fuller explanation in [plan.md](./plan.md).
 
 ## Restricted mode
 
-Visitors see title, date, duration, and YouTube link by default. Partners and location are available only to viewers who have unlocked with `VIEW_PASSWORD`.
+Visitors see title, date, and duration by default. Partners, location, and YouTube links are available only to viewers who have unlocked with `VIEW_PASSWORD`.
 
 - **Filtering happens on the server**, in `getActivities()`, before anything renders. A field hidden with CSS or client JavaScript would still be in the page payload.
 - **The public fields are an allowlist** (`toPublic()`). A new `Activity` field stays private until it is added there.
@@ -131,7 +131,7 @@ Visitors see title, date, duration, and YouTube link by default. Partners and lo
 ```
 NOTION_TOKEN="ntn_..."        # the integration's secret
 NOTION_DATA_SOURCE_ID="..."   # database → ••• → Manage data sources → copy ID (NOT the database ID from the URL)
-VIEW_PASSWORD="..."           # unlocks partners at /unlock; unset disables unlocking
+VIEW_PASSWORD="..."           # unlocks partners and video links at /unlock; unset disables unlocking
 ```
 
 **Commands:**

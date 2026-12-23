@@ -12,6 +12,7 @@ export type Activity = {
   playedOn: string;
   durationMinutes: number;
   title: string;
+  /** Null when there is no video, and always null in restricted mode. */
   videoUrl: string | null;
   /** Absent, not empty, in restricted mode. */
   partners?: string[];

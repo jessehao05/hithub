@@ -6,9 +6,9 @@ import { fetchActivities } from './notion';
 
 /**
  * Restricted mode is the default. Entering VIEW_PASSWORD at /unlock sets a
- * cookie that shows partners and location too. The filtering happens here, on
- * the server, before anything renders — hiding fields in the browser would
- * still ship them to it.
+ * cookie that shows partners, location and video links too. The filtering
+ * happens here, on the server, before anything renders — hiding fields in the
+ * browser would still ship them to it.
  */
 
 export const VIEW_COOKIE = 'hithub_view';
@@ -29,7 +29,7 @@ export function matchesViewPassword(token: Buffer): boolean {
   return token.length === expected.length && timingSafeEqual(token, expected);
 }
 
-async function isUnlocked(): Promise<boolean> {
+export async function isUnlocked(): Promise<boolean> {
   const cookie = (await cookies()).get(VIEW_COOKIE)?.value;
   return cookie !== undefined && matchesViewPassword(Buffer.from(cookie, 'hex'));
 }
@@ -38,8 +38,8 @@ async function isUnlocked(): Promise<boolean> {
  * The public fields, listed rather than the private ones deleted, so a field
  * added to Activity later stays hidden until it is added here.
  */
-function toPublic({ id, playedOn, durationMinutes, title, videoUrl }: Activity): Activity {
-  return { id, playedOn, durationMinutes, title, videoUrl };
+function toPublic({ id, playedOn, durationMinutes, title }: Activity): Activity {
+  return { id, playedOn, durationMinutes, title, videoUrl: null };
 }
 
 /** Every activity this viewer may see. The only way pages read activities. */
