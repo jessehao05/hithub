@@ -9,10 +9,13 @@ import { homeHref } from '@/lib/links';
 export function YearSelector({
   years,
   selected,
+  person,
 }: {
   years: number[];
   /** Undefined on the rolling view, which highlights the newest year. */
   selected?: number;
+  /** Carried into every link so changing year keeps the search. */
+  person?: string;
 }) {
   return (
     // Hidden at 784px and below. Tailwind's `max-[784px]` would be `width < 784px`, hence the raw query.
@@ -22,7 +25,7 @@ export function YearSelector({
         return (
           <Link
             key={year}
-            href={homeHref({ year: i === 0 ? undefined : year })}
+            href={homeHref({ year: i === 0 ? undefined : year, person })}
             scroll={false}
             aria-current={active ? 'page' : undefined}
             className={`rounded-md px-3 py-1.5 ${

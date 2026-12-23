@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { rangeSummary, sessionsInRange, type Activity } from '@/lib/activities';
 import { formatHoursLabel } from '@/lib/heatmap';
 
@@ -12,6 +13,7 @@ export function TennisActivity({
   to,
   heading,
   withSessions,
+  search,
 }: {
   /** Already filtered for this viewer by `getActivities()`. */
   activities: Activity[];
@@ -20,13 +22,18 @@ export function TennisActivity({
   /** Rendered as bold primary + muted secondary, like GitHub's "August 2026". */
   heading: { primary: string; secondary: string };
   withSessions: boolean;
+  /** The search box, on the heading's right. */
+  search: ReactNode;
 }) {
   const summary = rangeSummary(activities, from, to);
   const sessions = withSessions ? sessionsInRange(activities, from, to) : [];
 
   return (
     <section className="mt-12">
-      <h2 className="text-lg">Tennis activity</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg">Tennis activity</h2>
+        {search}
+      </div>
 
       <div className="mt-6 ml-2">
         <div className="flex items-center gap-4">

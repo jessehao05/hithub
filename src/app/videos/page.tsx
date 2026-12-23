@@ -1,8 +1,10 @@
 import { connection } from 'next/server';
+import { PersonSearch } from '@/components/person-search';
 import { getActivities, isUnlocked } from '@/data/activities';
+import { allPartners, withPartner } from '@/lib/activities';
 import { formatDate, formatHoursLabel } from '@/lib/heatmap';
 
-export default async function Videos() {
+export default async function Videos({ searchParams }: PageProps<'/videos'>) {
   // Per request, like the home page, so new rows in Notion show up on reload.
   await connection();
 
@@ -14,16 +16,25 @@ export default async function Videos() {
     );
   }
 
+  const activities = await getActivities();
+  const { person: personParam } = await searchParams;
+  const people = allPartners(activities);
+  const person = people.find((p) => p === personParam);
+
   // Newest first. `sort` is stable, so same-day sessions keep their logged order.
-  const videos = (await getActivities())
+  const videos = (person ? withPartner(activities, person) : activities)
     .filter((a) => a.videoUrl)
     .sort((a, b) => b.playedOn.localeCompare(a.playedOn));
 
   return (
     <main className="mx-auto w-full max-w-5xl px-8 py-16">
-      <h2 className="text-base">
-        {videos.length} {videos.length === 1 ? 'video' : 'videos'}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base">
+          {videos.length} {videos.length === 1 ? 'video' : 'videos'}
+          {person && ` with ${person}`}
+        </h2>
+        <PersonSearch key={person} people={people} selected={person} />
+      </div>
 
       {videos.length > 0 && (
         <ul className="mt-4 border-t" style={{ borderColor: 'var(--border)' }}>

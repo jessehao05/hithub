@@ -1,10 +1,18 @@
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { Heatmap, HeatmapLegend } from '@/components/heatmap';
+import { PersonSearch } from '@/components/person-search';
+import { PersonSessions } from '@/components/person-sessions';
 import { TennisActivity } from '@/components/tennis-activity';
 import { YearSelector } from '@/components/year-selector';
 import { getActivities } from '@/data/activities';
-import { firstActivityYear, minutesByDate as getMinutesByDate } from '@/lib/activities';
+import {
+  allPartners,
+  firstActivityYear,
+  minutesByDate as getMinutesByDate,
+  rangeSummary,
+  withPartner,
+} from '@/lib/activities';
 import {
   buildWeeks,
   formatHours,
@@ -29,7 +37,14 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
   // One `today` for both, so the queried range and the rendered grid can't disagree.
   const currentDay = today();
   const currentYear = Number(currentDay.slice(0, 4));
-  const { day, year } = await searchParams;
+  const { day, year, person: personParam } = await searchParams;
+
+  // Only a known name counts. Restricted mode knows none, so it ignores the param.
+  const people = allPartners(activities);
+  const person = people.find((p) => p === personParam);
+  const personSessions = person
+    ? withPartner(activities, person).sort((a, b) => b.playedOn.localeCompare(a.playedOn))
+    : [];
 
   // Every year from the first logged session to now, newest first. The newest
   // is the rolling view rather than a calendar year, so selecting it is the
@@ -48,7 +63,9 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
   const minutesByDate = getMinutesByDate(activities, from, to);
   const weeks = buildWeeks(minutesByDate, { from, to });
 
-  const totalMinutes = [...minutesByDate.values()].reduce((sum, m) => sum + m, 0);
+  // The heading counts only the searched person's sessions; the grid's colors
+  // still count everyone's.
+  const { minutes: totalMinutes } = rangeSummary(person ? personSessions : activities, from, to);
 
   // A day is selectable only if the grid is actually showing it.
   const selected =
@@ -65,10 +82,12 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
     ? { primary: formatMonthDay(selected), secondary: `, ${selected.slice(0, 4)}` }
     : { primary: formatMonthName(defaultMonth), secondary: ` ${defaultMonth.slice(0, 4)}` };
 
+  const search = <PersonSearch key={person} people={people} selected={person} />;
+
   return (
     <main className="mx-auto w-full max-w-5xl px-8 py-16">
       <h2 className="text-base">
-        {formatHours(totalMinutes)} hours of tennis{' '}
+        {formatHours(totalMinutes)} hours of tennis {person && `with ${person} `}
         {selectedYear ? `in ${selectedYear}` : 'in the last year'}
       </h2>
 
@@ -78,7 +97,13 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
           className="min-w-0 rounded-md border p-4"
           style={{ borderColor: 'var(--border)' }}
         >
-          <Heatmap weeks={weeks} selected={selected} year={selectedYear} />
+          <Heatmap
+            weeks={weeks}
+            selected={selected}
+            year={selectedYear}
+            person={person}
+            personDays={person ? new Set(personSessions.map((a) => a.playedOn)) : undefined}
+          />
 
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-muted">1 hour of tennis is one activity</span>
@@ -86,26 +111,36 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
           </div>
         </div>
 
-        <YearSelector years={years} selected={selectedYear} />
+        <YearSelector years={years} selected={selectedYear} person={person} />
       </div>
 
       {selected && (
         <Link
-          href={homeHref({ year: selectedYear })}
+          href={homeHref({ year: selectedYear, person })}
           scroll={false}
           className="mt-8 inline-block text-sm text-muted hover:underline"
         >
-          &larr; Back to {formatMonth(defaultMonth)}
+          &larr; Back to {person ? `sessions with ${person}` : formatMonth(defaultMonth)}
         </Link>
       )}
 
-      <TennisActivity
-        activities={activities}
-        from={range.from}
-        to={range.to}
-        heading={heading}
-        withSessions={Boolean(selected)}
-      />
+      {person && !selected ? (
+        <PersonSessions
+          person={person}
+          sessions={personSessions}
+          currentYear={currentYear}
+          search={search}
+        />
+      ) : (
+        <TennisActivity
+          activities={activities}
+          from={range.from}
+          to={range.to}
+          heading={heading}
+          withSessions={Boolean(selected)}
+          search={search}
+        />
+      )}
     </main>
   );
 }

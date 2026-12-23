@@ -21,12 +21,12 @@ It is a single-user, read-only site. There are no accounts, no database of its o
 
 ## Request flow
 
-There is no separate frontend and backend. Every component is a **server component**: it runs on the server, and the browser receives rendered HTML. Nothing on the client holds data or calls Notion.
+There is no separate frontend and backend. Pages are **server components**: they run on the server, and the browser receives rendered HTML. The few client components (navigation, table of contents, person search) never call Notion; the only data any of them holds is the list of partner names the search suggests, and only for unlocked viewers.
 
 ```
 Browser                   Next.js server                                        Notion
 ───────                   ──────────────                                        ──────
-GET /?year=&day=   ──>    src/app/page.tsx
+GET /?year=&day=&person= ──>    src/app/page.tsx
                             │ getActivities()             src/data/activities.ts
                             │   ├─ fetchActivities() ─────────────────────────>  data source query
                             │   │   rows → Activity[]     src/data/notion.ts    <── rows, paginated
@@ -61,10 +61,12 @@ Each layer only knows the one below it. Swapping Notion for another source would
 | `src/app/layout.tsx`, `globals.css`, `icon.png` | Page | Root layout, theme tokens, favicon. |
 | `src/components/heatmap.tsx` | UI | The week-column grid and its legend. Each day is a `<Link>`. |
 | `src/components/year-selector.tsx` | UI | GitHub's right-hand year rail. |
+| `src/components/person-search.tsx` | UI | Client component on Home and Videos. Suggests names and sets `?person=`; the server filters. Hidden in restricted mode. |
+| `src/components/person-sessions.tsx` | UI | Every session with the searched person, across all years. |
 | `src/components/tennis-activity.tsx` | UI | One component for both states (month summary, day with sessions). |
 | `src/data/activities.ts` | Access | `getActivities()`, **the only way pages read data**. Applies restricted mode. `server-only`. |
 | `src/data/notion.ts` | Source | The only module that talks to Notion. Fetches every row and maps it to an `Activity`. `server-only`. |
-| `src/lib/activities.ts` | Logic | The `Activity` type and aggregations (`minutesByDate`, `rangeSummary`, `sessionsInRange`, `firstActivityYear`). Pure. |
+| `src/lib/activities.ts` | Logic | The `Activity` type and aggregations (`minutesByDate`, `rangeSummary`, `sessionsInRange`, `firstActivityYear`, `allPartners`, `withPartner`). Pure. |
 | `src/lib/heatmap.ts` | Logic | Grid math, color buckets, `TIMEZONE`, `today()`, date formatting. Pure. |
 | `src/lib/links.ts` | Logic | `homeHref()`, the one builder for home-page URLs. |
 | `docs/` | Docs | This file, [plan.md](./plan.md), [overview.md](./overview.md), [notion-db.md](./notion-db.md). |
@@ -103,7 +105,7 @@ Each has a fuller explanation in [plan.md](./plan.md).
 
 **Rendering**
 - **Pages render per request** (`await connection()`), so neither data nor `today` freezes at build time.
-- **State lives in the URL.** This keeps every component a server component and makes selected days shareable. Every link goes through `homeHref()` so a click inside 2025 keeps `year=2025`.
+- **State lives in the URL.** This keeps rendering on the server and makes selected days and person searches shareable. Every link goes through `homeHref()` so a click inside 2025 keeps `year=2025`.
 - **Dark is the default theme.** Light applies only under `prefers-color-scheme: light`. Never use Tailwind `dark:` utilities, because a visitor with no preference would get mixed themes. Colors come from the `--*` tokens in `globals.css`.
 - **Heatmap buckets** are fixed hour thresholds (`LEVEL_THRESHOLD_HOURS`), not GitHub's relative quartiles, so the grid is comparable across years.
 

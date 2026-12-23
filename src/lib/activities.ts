@@ -65,3 +65,15 @@ export function rangeSummary(activities: Activity[], from: string, to: string) {
 export function sessionsInRange(activities: Activity[], from: string, to: string) {
   return inRange(activities, from, to).sort((a, b) => a.playedOn.localeCompare(b.playedOn));
 }
+
+/** Everyone tagged in any activity, A to Z. Empty in restricted mode. */
+export function allPartners(activities: Activity[]): string[] {
+  return [...new Set(activities.flatMap((a) => a.partners ?? []))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+}
+
+/** Activities a person is tagged in. Keeps the input order. */
+export function withPartner(activities: Activity[], person: string): Activity[] {
+  return activities.filter((a) => a.partners?.includes(person));
+}

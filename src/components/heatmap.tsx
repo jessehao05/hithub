@@ -55,11 +55,17 @@ export function Heatmap({
   weeks,
   selected,
   year,
+  person,
+  personDays,
 }: {
   weeks: (Day | null)[][];
   selected?: string;
   /** Carried into every square's link so clicking one stays in this year. */
   year?: number;
+  /** Carried into every square's link so clicking one keeps the search. */
+  person?: string;
+  /** Days `person` played. When set, every other played day turns gray. */
+  personDays?: Set<string>;
 }) {
   return (
     <div className="heatmap-scroll flex gap-2 overflow-x-auto text-xs text-muted">
@@ -98,14 +104,21 @@ export function Heatmap({
                 // component and a linked day is shareable.
                 <Link
                   key={`${w}-${d}`}
-                  href={homeHref({ year, day: day.date === selected ? undefined : day.date })}
+                  href={homeHref({
+                    year,
+                    day: day.date === selected ? undefined : day.date,
+                    person,
+                  })}
                   scroll={false}
                   title={title(day)}
                   aria-label={title(day)}
                   className="rounded-[2px]"
                   style={{
                     ...cell,
-                    background: `var(--heat-${day.level})`,
+                    background:
+                      personDays && day.level > 0 && !personDays.has(day.date)
+                        ? 'var(--node)'
+                        : `var(--heat-${day.level})`,
                     boxShadow:
                       day.date === selected ? '0 0 0 1.5px var(--foreground)' : undefined,
                   }}
