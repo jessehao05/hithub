@@ -14,6 +14,8 @@ export type Activity = {
   title: string;
   /** Null when there is no video, and always null in restricted mode. */
   videoUrl: string | null;
+  /** The edited cut of `videoUrl`. Null under the same conditions. */
+  editedVideoUrl: string | null;
   /** Absent, not empty, in restricted mode. */
   partners?: string[];
   /** Absent, not empty, in restricted mode. Stored but not rendered yet. */

@@ -39,7 +39,7 @@ export async function isUnlocked(): Promise<boolean> {
  * added to Activity later stays hidden until it is added here.
  */
 function toPublic({ id, playedOn, durationMinutes, title }: Activity): Activity {
-  return { id, playedOn, durationMinutes, title, videoUrl: null };
+  return { id, playedOn, durationMinutes, title, videoUrl: null, editedVideoUrl: null };
 }
 
 /** Every activity this viewer may see. The only way pages read activities. */

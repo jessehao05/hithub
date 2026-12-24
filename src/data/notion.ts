@@ -50,6 +50,7 @@ function toActivity(page: PageObjectResponse): Activity | null {
         .title.map((t) => t.plain_text)
         .join('') || 'Untitled',
     videoUrl: prop(p, 'YT', 'url').url,
+    editedVideoUrl: prop(p, 'YT Edited', 'url').url,
     partners: prop(p, 'Partners', 'multi_select')
       .multi_select.map((o) => o.name)
       .sort((a, b) => a.localeCompare(b)),

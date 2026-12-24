@@ -93,6 +93,20 @@ export function TennisActivity({
                         </a>
                       </p>
                     )}
+                    {session.editedVideoUrl && (
+                      <p>
+                        YT edited:{' '}
+                        <a
+                          href={session.editedVideoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:underline"
+                          style={{ color: 'var(--accent)' }}
+                        >
+                          {session.editedVideoUrl}
+                        </a>
+                      </p>
+                    )}
                   </div>
                 </li>
               ))}

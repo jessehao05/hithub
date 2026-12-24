@@ -23,7 +23,7 @@ export default async function Videos({ searchParams }: PageProps<'/videos'>) {
 
   // Newest first. `sort` is stable, so same-day sessions keep their logged order.
   const videos = (person ? withPartner(activities, person) : activities)
-    .filter((a) => a.videoUrl)
+    .filter((a) => a.editedVideoUrl || a.videoUrl)
     .sort((a, b) => b.playedOn.localeCompare(a.playedOn));
 
   return (
@@ -45,7 +45,7 @@ export default async function Videos({ searchParams }: PageProps<'/videos'>) {
               style={{ borderColor: 'var(--border)' }}
             >
               <a
-                href={video.videoUrl!}
+                href={video.editedVideoUrl || video.videoUrl!}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="min-w-0 flex-1 truncate text-sm font-medium hover:underline"
@@ -53,6 +53,18 @@ export default async function Videos({ searchParams }: PageProps<'/videos'>) {
               >
                 {video.title}
               </a>
+              {video.editedVideoUrl && video.videoUrl && (
+                <a
+                  href={video.videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Raw video of ${video.title}`}
+                  className="shrink-0 text-xs hover:underline"
+                  style={{ color: 'var(--accent)' }}
+                >
+                  raw
+                </a>
+              )}
               <span className="shrink-0 text-xs text-muted">{formatDate(video.playedOn)}</span>
               <span className="w-20 shrink-0 text-right text-xs text-muted">
                 {formatHoursLabel(video.durationMinutes)}

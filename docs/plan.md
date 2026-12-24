@@ -35,6 +35,7 @@ Each Notion row becomes one `Activity` (`src/lib/activities.ts`):
 | Location | select | `location` (nullable) |
 | Partners | multi-select | `partners` |
 | YT | url | `videoUrl` (nullable) |
+| YT Edited | url | `editedVideoUrl` (nullable) |
 
 Notes is in the Notion database but not read by the app. Rows missing Date or Minutes are skipped with a warning, since the grid can't place them. A property that is renamed or retyped in Notion throws, rather than quietly reading every row as empty.
 
@@ -139,9 +140,9 @@ Each session row:
 | **Title** | main subheader | the blue repo-name link |
 | **Hours** | beside the title | commit count |
 | **Partners** | below the title, unlocked viewers only | — |
-| **YouTube URL** | below the title, unlocked viewers only, when present | — |
+| **YouTube URLs** (raw and edited) | below the title, unlocked viewers only, when present | — |
 
-There is one rendering path for every visitor. Restricted mode is not a second variant of the panel: `getActivities()` in `src/data/activities.ts` strips `partners`, `location` and `videoUrl` on the server before anything renders, and the component simply skips fields that are absent. Hiding them in the browser instead would still ship them to it.
+There is one rendering path for every visitor. Restricted mode is not a second variant of the panel: `getActivities()` in `src/data/activities.ts` strips `partners`, `location`, `videoUrl` and `editedVideoUrl` on the server before anything renders, and the component simply skips fields that are absent. Hiding them in the browser instead would still ship them to it.
 
 The public fields are listed rather than the private ones deleted, so a field added to `Activity` later stays hidden until it is deliberately made public. Unlocking sets an `httpOnly` cookie holding a hash of `VIEW_PASSWORD`, so changing the password signs every viewer out. `/unlock` is not linked from anywhere.
 

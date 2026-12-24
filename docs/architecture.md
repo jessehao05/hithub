@@ -46,7 +46,7 @@ HTML  <─────────────────────┘
 ```
 POST /unlock (password) ──> unlock()  src/app/unlock/actions.ts
                               ├─ sha256("hithub-view:" + input) vs. same hash of VIEW_PASSWORD
-                              └─ Set-Cookie hithub_view=<hash hex>; httpOnly; 1 year; redirect /
+                              └─ Set-Cookie hithub_view=<hash hex>; httpOnly; 1 week; redirect /
 GET / (with cookie)     ──> getActivities() keeps partners, location and video links
 ```
 
@@ -84,6 +84,7 @@ The Notion database `tennis_activities` is the source of truth. Its schema is in
 | Partners | multi-select | `partners` (sorted) | `[]` |
 | Location | select | `location` | `null` |
 | YT | url | `videoUrl` | `null` |
+| YT Edited | url | `editedVideoUrl` | `null` |
 | Notes | text | — | not read |
 
 - **Property names are hardcoded** in `toActivity()`. Renaming or retyping one in Notion makes every request throw `Notion property "X" is missing or not a Y`. That's deliberate, so the page fails loudly instead of rendering empty. Update `src/data/notion.ts` alongside any schema change in Notion.
